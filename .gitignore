@@ -1,0 +1,11 @@
+# macOS
+.DS_Store
+
+# Xcode per-user state and build output
+xcuserdata/
+*.xcuserstate
+DerivedData/
+build/
+
+# Leftover from the original "Untitled Project" template (window layout only)
+Untitled Project.xcodeproj/
