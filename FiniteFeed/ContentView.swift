@@ -51,7 +51,6 @@ struct ContentView: View {
                         }
                         .padding(.horizontal, 16)
                     }
-                    .overlay(alignment: .topTrailing) { tempRefreshButton(topPadding: 6) }
                     .overlay(alignment: .bottomTrailing) {
                         if source == .x, Controls.canPost {
                             Button { router.compose = ComposeDraft(kind: .newPost) } label: {
@@ -386,41 +385,8 @@ struct ContentView: View {
         if let all, case let reels = visible(all), !reels.isEmpty {
             ReelsView(reels: reels)
                 .id("\(source.rawValue).\(tab.rawValue).\(store.fetchedAt(source, tab)?.timeIntervalSince1970 ?? 0)")
-                .overlay(alignment: .topTrailing) { tempRefreshButton(topPadding: 52) }
         } else {
             tabEmptyState.frame(maxWidth: .infinity, maxHeight: .infinity)
-        }
-    }
-
-    /// TEMPORARY (for testing): refresh every tab of this app now, as one batch, ignoring the schedule.
-    private func tempRefreshButton(topPadding: CGFloat) -> some View {
-        let busy = store.isRefreshingAny(source)
-        let s = source, current = tab
-        return Button {
-            Task { await store.refreshAll(s, first: current) }
-        } label: {
-            Group {
-                if busy {
-                    ProgressView().tint(.white)
-                } else {
-                    Image(systemName: "arrow.clockwise").font(.body.weight(.semibold))
-                }
-            }
-            .foregroundStyle(.white)
-            .frame(width: 40, height: 40)
-            .background(.black.opacity(0.45), in: Circle())
-        }
-        .disabled(busy)
-        .padding(.trailing, 14)
-        .padding(.top, topPadding)
-        .overlay(alignment: .topTrailing) {
-            if case .error(let msg) = store.status(source, tab) {
-                Text(msg).font(.caption2).foregroundStyle(.white)
-                    .padding(8).background(.black.opacity(0.7), in: RoundedRectangle(cornerRadius: 8))
-                    .frame(maxWidth: 260, alignment: .trailing)
-                    .padding(.top, topPadding + 46).padding(.trailing, 14)
-                    .allowsHitTesting(false)
-            }
         }
     }
 
